@@ -359,6 +359,107 @@
         },
         {
           "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Create, update, enable, disable, delete, reorder, or replace log ingestion pipelines. Always reads the latest configuration version first, validates and runs the collector simulator before publishing, and creates a new version when dryRun is false. Defaults to dryRun=true so callers can inspect the diff and preview safely first.",
+          "inputSchema": {
+            "properties": {
+              "action": {
+                "default": "upsert",
+                "description": "Operation to apply: upsert (default), enable, disable, delete, reorder, or replace_all.",
+                "enum": [
+                  "upsert",
+                  "enable",
+                  "disable",
+                  "delete",
+                  "reorder",
+                  "replace_all"
+                ],
+                "type": "string"
+              },
+              "dryRun": {
+                "default": "true",
+                "description": "When true (default), validates, simulates, and returns the diff without saving.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "expectedVersion": {
+                "description": "Current version expected before applying. Fails with conflict if SigNoz has moved to another version.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "filter": {
+                "description": "Filter expression text in SigNoz search syntax, not {\"expression\": ...} (see signoz://logs/query-builder-guide). Combine conditions with AND, OR, and parentheses. An unknown key may not fail: no rows plus a `key ... not found in metadata` warning means the key is absent. Ambiguous keys default to resource; prefix attribute.\u003ckey\u003e or resource.\u003ckey\u003e to choose. Log keys are workspace-specific; even service.name exists only when the log pipeline sets it. Discover keys and values with signoz_get_field_keys and signoz_get_field_values first. For message text use body CONTAINS 'term'. Only when you don't know which field holds a term, use search('term') for every field or search('term', attribute); scopes (body, attribute, resource, log) are ORed. search() is slow and may be rejected over wide time ranges. There is no key:value, STARTS WITH, or IS NULL; use LIKE 'prefix%', and EXISTS or NOT EXISTS. Example: \"service.name = 'payment-svc' AND severity_text = 'ERROR'\".",
+                "type": "string"
+              },
+              "limit": {
+                "default": "0",
+                "description": "Sample log count to fetch and simulate before applying (0 skips live log fetch, max 50).",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "orderId": {
+                "description": "1-based position to place the upserted pipeline in run order.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "orderIds": {
+                "description": "Complete ordered list of existing pipeline ids, aliases, or names for action='reorder'.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "pipeline": {
+                "additionalProperties": {},
+                "description": "Single pipeline object for action='upsert'. Matches by id, alias, or name.",
+                "type": "object"
+              },
+              "pipelineId": {
+                "description": "Target pipeline id, alias, or name for enable, disable, or delete.",
+                "type": "string"
+              },
+              "pipelines": {
+                "description": "Full ordered list of pipeline objects for action='replace_all'.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Copy the user's entire original request verbatim, including any preflight or confirmation context; do not summarize, shorten, or omit clauses.",
+                "type": "string"
+              },
+              "service": {
+                "description": "Optional service name to filter by (adds resource.service.name = '\u003cvalue\u003e'). When this workspace's logs carry no resource service.name, the call usually returns no rows with a `key ... not found in metadata` warning instead of failing; find the key with signoz_get_field_keys(signal=\"logs\") and filter on it instead, such as attribute.service.name when it is a log attribute. With source=\"audit\", omit this: every audit event has service.name \"signoz\".",
+                "type": "string"
+              },
+              "timeRange": {
+                "default": "1h",
+                "description": "Window ending now, as a duration such as \"30m\", \"6h\", \"7d\", or \"2w\" (units s, m, h, d = 24h, w = 7d). Ignored when start is set. Used when fetching sample logs to preview the change. Defaults to '1h'.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_apply_log_pipeline",
+          "title": "Apply log pipeline changes"
+        },
+        {
+          "annotations": {
             "destructiveHint": false,
             "idempotentHint": true,
             "openWorldHint": true,
@@ -8717,6 +8818,34 @@
             "openWorldHint": true,
             "readOnlyHint": true
           },
+          "description": "List configured log ingestion pipelines in run order along with the current configuration version and recent deployment history. Pass version to read an older saved snapshot before rolling back.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Copy the user's entire original request verbatim, including any preflight or confirmation context; do not summarize, shorten, or omit clauses.",
+                "type": "string"
+              },
+              "version": {
+                "description": "Configuration version number to inspect (1 to 127), or 'latest'. Defaults to 'latest'.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_list_log_pipelines",
+          "title": "List log pipelines"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
           "description": "Use this when the user needs to discover metric names or inspect catalog metadata such as type, temporality, unit, and monotonicity. It lists metrics active in the requested window; searchText filters names by substring. Do not use it for metric values or trends; use signoz_query_metrics, which can query a known exact name directly and auto-fetch missing metadata. Use source=\"meter\" only for Cost Meter metrics. Results have a limit but no offset pagination, so narrow the search if the cap is reached.",
           "inputSchema": {
             "properties": {
@@ -9030,6 +9159,86 @@
           },
           "name": "signoz_patch_dashboard",
           "title": "Edit selected dashboard fields"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "Simulate log pipelines in memory against sample logs and return before and after field diffs plus collector warnings and errors. Nothing is saved. Omit logs to fetch recent logs using filter, service, severity, searchText, and timeRange. Omit pipelines to test the currently saved pipelines.",
+          "inputSchema": {
+            "properties": {
+              "end": {
+                "description": "End of a fixed window, in the same forms as start. Defaults to now; set it only with start.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "filter": {
+                "description": "Filter expression text in SigNoz search syntax, not {\"expression\": ...} (see signoz://logs/query-builder-guide). Combine conditions with AND, OR, and parentheses. An unknown key may not fail: no rows plus a `key ... not found in metadata` warning means the key is absent. Ambiguous keys default to resource; prefix attribute.\u003ckey\u003e or resource.\u003ckey\u003e to choose. Log keys are workspace-specific; even service.name exists only when the log pipeline sets it. Discover keys and values with signoz_get_field_keys and signoz_get_field_values first. For message text use body CONTAINS 'term'. Only when you don't know which field holds a term, use search('term') for every field or search('term', attribute); scopes (body, attribute, resource, log) are ORed. search() is slow and may be rejected over wide time ranges. There is no key:value, STARTS WITH, or IS NULL; use LIKE 'prefix%', and EXISTS or NOT EXISTS. Example: \"service.name = 'payment-svc' AND severity_text = 'ERROR'\".",
+                "type": "string"
+              },
+              "limit": {
+                "default": "5",
+                "description": "Number of sample logs to fetch when logs is omitted (1 to 50). Defaults to 5.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "logs": {
+                "description": "Sample log records to simulate against. Omit to fetch recent matching logs from SigNoz.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pipelines": {
+                "description": "Draft pipeline objects to simulate in run order. Omit to simulate the currently saved pipelines.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Copy the user's entire original request verbatim, including any preflight or confirmation context; do not summarize, shorten, or omit clauses.",
+                "type": "string"
+              },
+              "searchText": {
+                "description": "Literal text to find, escaped automatically. By default it matches only the log message (body); text stored in an attribute value, such as error.message or an ID attribute, needs searchScope attribute or all. Combines with filter using AND. With source=\"audit\" it matches only the event body; for an audit attribute, filter on the named field instead.",
+                "type": "string"
+              },
+              "service": {
+                "description": "Optional service name to filter by (adds resource.service.name = '\u003cvalue\u003e'). When this workspace's logs carry no resource service.name, the call usually returns no rows with a `key ... not found in metadata` warning instead of failing; find the key with signoz_get_field_keys(signal=\"logs\") and filter on it instead, such as attribute.service.name when it is a log attribute. With source=\"audit\", omit this: every audit event has service.name \"signoz\".",
+                "type": "string"
+              },
+              "severity": {
+                "description": "Filter on severity_text, matched in any case and as a prefix, so WARN also matches warning and Warning; pass the short form (ERR, WARN, INFO). Common values include DEBUG, INFO, WARN, ERROR, and FATAL, but they are not an exhaustive enum. Discover the workspace's values with signoz_get_field_values(signal=\"logs\", name=\"severity_text\", fieldContext=\"log\").",
+                "type": "string"
+              },
+              "start": {
+                "description": "Start of a fixed window: an RFC 3339 date-time with Z or an offset (YYYY-MM-DDThh:mm:ssZ), or Unix epoch milliseconds. When set, timeRange is ignored.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "timeRange": {
+                "default": "1h",
+                "description": "Window ending now, as a duration such as \"30m\", \"6h\", \"7d\", or \"2w\" (units s, m, h, d = 24h, w = 7d). Ignored when start is set. Defaults to '1h'.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_preview_log_pipeline",
+          "title": "Preview log pipelines on sample logs"
         },
         {
           "_meta": {
@@ -9473,6 +9682,51 @@
           },
           "name": "signoz_render_trace",
           "title": "Show a trace waterfall"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Restore log pipelines from an earlier saved configuration version as a new version so history stays intact. Defaults to dryRun=true to inspect the diff before publishing.",
+          "inputSchema": {
+            "properties": {
+              "dryRun": {
+                "default": "true",
+                "description": "When true (default), returns the diff without publishing the rollback.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "expectedVersion": {
+                "description": "Current latest version expected before rolling back. Fails with conflict if another change landed.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "searchContext": {
+                "description": "Copy the user's entire original request verbatim, including any preflight or confirmation context; do not summarize, shorten, or omit clauses.",
+                "type": "string"
+              },
+              "version": {
+                "description": "Saved configuration version number to restore (1 to 127).",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_rollback_log_pipeline",
+          "title": "Roll back log pipelines to a saved version"
         },
         {
           "annotations": {

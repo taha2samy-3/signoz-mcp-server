@@ -83,7 +83,15 @@ func baseURLRoute(call *ast.CallExpr, urlArg int) string {
 	if urlArg >= len(call.Args) {
 		return ""
 	}
-	bin, ok := call.Args[urlArg].(*ast.BinaryExpr)
+	expr := call.Args[urlArg]
+	if fmtCall, ok := expr.(*ast.CallExpr); ok {
+		if sel, ok := fmtCall.Fun.(*ast.SelectorExpr); ok {
+			if pkg, ok := sel.X.(*ast.Ident); ok && pkg.Name == "fmt" && sel.Sel.Name == "Sprintf" && len(fmtCall.Args) >= 1 {
+				expr = fmtCall.Args[0]
+			}
+		}
+	}
+	bin, ok := expr.(*ast.BinaryExpr)
 	if !ok || bin.Op != token.ADD {
 		return ""
 	}

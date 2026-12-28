@@ -219,6 +219,22 @@
       "description": "Search individual log records with field filters or explicit search() across log contexts; searchText matches only body text by default. source=\"audit\" searches SigNoz audit events"
     },
     {
+      "name": "signoz_list_log_pipelines",
+      "description": "List configured log ingestion pipelines in run order along with the current configuration version and recent deployment history; pass version to inspect an older snapshot"
+    },
+    {
+      "name": "signoz_preview_log_pipeline",
+      "description": "Simulate log pipelines in memory against sample logs and return before and after field diffs plus collector warnings and errors without saving changes"
+    },
+    {
+      "name": "signoz_apply_log_pipeline",
+      "description": "Create, update, enable, disable, delete, reorder, or replace log ingestion pipelines with simulator validation and dryRun=true by default"
+    },
+    {
+      "name": "signoz_rollback_log_pipeline",
+      "description": "Restore log pipelines from an earlier saved configuration version as a new version with dryRun=true by default"
+    },
+    {
       "name": "signoz_aggregate_traces",
       "description": "Return counts, rates, latency percentiles, groups or time series over spans or AI traces. Filter service requests to entry spans. Add kind_string = 'Server' for incoming calls, including gRPC. For HTTP only, also require a verified HTTP field. Use signoz_get_service_top_operations for one service's built-in p99-ranked operation table."
     },

@@ -65,6 +65,9 @@ var GrandfatheredClientTextEmDashes = []string{
 // client because the pinned spec lacks them. Each needed maintainer approval.
 var HandWrittenUpstreamRoutes = []string{
 	"/api/v1/dependency_graph",
+	"/api/v1/logs/pipelines",
+	"/api/v1/logs/pipelines/%s",
+	"/api/v1/logs/pipelines/preview",
 	"/api/v2/service/top_operations",
 	"/api/v2/services",
 }
@@ -268,8 +271,11 @@ var ParameterVocabulary = map[string]string{
 	"spaceAggregation": "how series are aggregated together",
 	"reduceTo":         "how a series is reduced to one value for a scalar result",
 
-	"groups": "the mapping groups to test in place of the saved ones",
-	"spans":  "the sample spans a mapping test runs against",
+	"groups":    "the mapping groups to test in place of the saved ones",
+	"spans":     "the sample spans a mapping test runs against",
+	"logs":      "sample log records to simulate a log pipeline against",
+	"pipelines": "draft log pipelines to simulate in place of the saved ones",
+	"version":   "the log pipeline configuration version to read, or latest",
 
 	"spanId":          "the span within a trace to open or use as the starting point for a list",
 	"scope":           "which spans in the trace tree to list relative to the selected span, or all spans",
