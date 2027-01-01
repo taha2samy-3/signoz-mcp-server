@@ -91,7 +91,15 @@ func baseURLRoute(call *ast.CallExpr, urlArg int) string {
 	if !ok || base.Sel.Name != "baseURL" {
 		return ""
 	}
-	lit, ok := bin.Y.(*ast.BasicLit)
+	path := bin.Y
+	if format, ok := path.(*ast.CallExpr); ok && len(format.Args) > 0 {
+		sel, ok := format.Fun.(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "Sprintf" {
+			return ""
+		}
+		path = format.Args[0]
+	}
+	lit, ok := path.(*ast.BasicLit)
 	if !ok || lit.Kind != token.STRING {
 		return ""
 	}

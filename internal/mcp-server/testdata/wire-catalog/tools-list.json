@@ -359,6 +359,141 @@
         },
         {
           "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Push the saved sources and pipelines to the collectors of one cluster as a new configuration version. Every saved change goes out together, including those of other users, and drop rules start to discard telemetry for good. Preview pipelines with signoz_preview_collector_pipeline first, and check the outcome with signoz_get_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Cluster UUID from signoz_list_collector_clusters.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "version": {
+                "description": "Restore this earlier version from signoz_get_collector_cluster instead of applying the saved settings.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_apply_collector_cluster",
+          "title": "Apply collector settings to a cluster"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Create, update, enable, disable, delete, reorder, or replace log ingestion pipelines. Always reads the latest configuration version first, validates and runs the collector simulator before publishing, and creates a new version when dryRun is false. Defaults to dryRun=true so callers can inspect the diff and preview safely first.",
+          "inputSchema": {
+            "properties": {
+              "action": {
+                "default": "upsert",
+                "description": "Operation to apply: upsert (default), enable, disable, delete, reorder, or replace_all.",
+                "enum": [
+                  "upsert",
+                  "enable",
+                  "disable",
+                  "delete",
+                  "reorder",
+                  "replace_all"
+                ],
+                "type": "string"
+              },
+              "dryRun": {
+                "default": "true",
+                "description": "When true (default), validates, simulates, and returns the diff without saving.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "expectedVersion": {
+                "description": "Current version expected before applying. Fails with conflict if SigNoz has moved to another version.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "filter": {
+                "description": "Pass a SigNoz filter string like service.name = 'api' AND severity_text = 'ERROR'. Avoid {\"expression\": ...}. Combine with AND, OR and parentheses. See signoz://logs/query-builder-guide. Discover keys and values with signoz_get_field_keys and signoz_get_field_values. Even service.name can be absent. Check data.warning before interpreting counts or empty results. `key ... not found in metadata` means the key is absent. If a key is both a resource and a log attribute, SigNoz warns and uses the resource. Choose with resource.\u003ckey\u003e or attribute.\u003ckey\u003e. For mixed types, use attribute.status:number = 503 or attribute.status:string = '503'. For messages use body CONTAINS 'term'. Only when the field is unknown, use search('term') across fields or search('term', attribute). Scopes (body, attribute, resource, log) are ORed. Wide search() queries can be slow or rejected. There is no key:value, STARTS WITH or IS NULL. Use =, LIKE 'prefix%', EXISTS or NOT EXISTS.",
+                "type": "string"
+              },
+              "limit": {
+                "default": "0",
+                "description": "Sample log count to fetch and simulate before applying (0 skips live log fetch, max 50).",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "orderId": {
+                "description": "1-based position to place the upserted pipeline in run order.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "orderIds": {
+                "description": "Complete ordered list of existing pipeline ids, aliases, or names for action='reorder'.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "pipeline": {
+                "additionalProperties": {},
+                "description": "Single pipeline object for action='upsert'. Matches by id, alias, or name.",
+                "type": "object"
+              },
+              "pipelineId": {
+                "description": "Target pipeline id, alias, or name for enable, disable, or delete.",
+                "type": "string"
+              },
+              "pipelines": {
+                "description": "Full ordered list of pipeline objects for action='replace_all'.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "service": {
+                "description": "Optional service name to filter by (adds resource.service.name = '\u003cvalue\u003e'). When this workspace's logs carry no resource service.name, the call usually returns no rows with a `key ... not found in metadata` warning instead of failing; find the key with signoz_get_field_keys(signal=\"logs\") and filter on it instead, such as attribute.service.name when it is a log attribute. With source=\"audit\", omit this: every audit event has service.name \"signoz\".",
+                "type": "string"
+              },
+              "timeRange": {
+                "default": "1h",
+                "description": "Window ending now, as a duration such as \"30m\", \"6h\", \"7d\", or \"2w\" (units s, m, h, d = 24h, w = 7d). Ignored when start is set. Used when fetching sample logs to preview the change. Defaults to '1h'.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_apply_log_pipeline",
+          "title": "Apply log pipeline changes"
+        },
+        {
+          "annotations": {
             "destructiveHint": false,
             "idempotentHint": true,
             "openWorldHint": true,
@@ -762,6 +897,306 @@
           },
           "name": "signoz_create_alert",
           "title": "Create an alert rule"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Add a cluster and return the token its collectors connect with. The token is a credential that SigNoz shows once, so pass it to the user and do not repeat it elsewhere.",
+          "inputSchema": {
+            "properties": {
+              "dataEndpoint": {
+                "description": "OTLP URL that the collectors send telemetry to, such as https://signoz.example.com:4318.",
+                "type": "string"
+              },
+              "labels": {
+                "additionalProperties": {},
+                "description": "Resource attributes added to all telemetry of the cluster, as string values. Example: {\"env\":\"prod\"}. On update this replaces all labels.",
+                "type": "object"
+              },
+              "name": {
+                "description": "Unique cluster name. Telemetry carries it as k8s.cluster.name.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_create_collector_cluster",
+          "title": "Create a collector cluster"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Save rules that drop, sample, redact or reshape logs, metrics or traces in the collectors, after all other pipelines of the signal. Set allClusters or clusterIds. Dropped telemetry never reaches SigNoz, so test the rules with signoz_preview_collector_pipeline first. Collectors run them after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "allClusters": {
+                "description": "true runs the pipeline in every cluster, including future ones. Use either this or clusterIds.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "clusterIds": {
+                "description": "UUIDs of the clusters that run the pipeline, from signoz_list_collector_clusters. Replaces the whole list.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "description": {
+                "description": "Why the pipeline exists.",
+                "type": "string"
+              },
+              "enabled": {
+                "description": "Whether collectors run the pipeline after the next apply. New pipelines are enabled by default.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "name": {
+                "description": "Unique pipeline name.",
+                "type": "string"
+              },
+              "rules": {
+                "description": "Rules in run order. Example for logs: [{\"type\":\"drop_log\",\"service\":\"web\",\"bodyMatch\":\"GET /health\"},{\"type\":\"hide_data\",\"data\":\"email\"}].",
+                "items": {
+                  "properties": {
+                    "attribute": {
+                      "description": "logs, traces: attribute the log or span must have.",
+                      "type": "string"
+                    },
+                    "attributeMatch": {
+                      "description": "Regex the value of attribute must match.",
+                      "type": "string"
+                    },
+                    "attributeMax": {
+                      "description": "Highest value of attribute to match, inclusive.",
+                      "type": "number"
+                    },
+                    "attributeMin": {
+                      "description": "Lowest value of attribute to match, inclusive.",
+                      "type": "number"
+                    },
+                    "belowSeverity": {
+                      "description": "logs: match logs less severe than DEBUG, INFO, WARN or ERROR.",
+                      "type": "string"
+                    },
+                    "bodyMatch": {
+                      "description": "logs: regex the log text must match.",
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "hide_data: email, card, ipv4, secret or custom. custom needs pattern.",
+                      "type": "string"
+                    },
+                    "keepErrors": {
+                      "description": "tail_sample: keep every trace with an error.",
+                      "type": "boolean"
+                    },
+                    "key": {
+                      "description": "Attribute to change. parse rules read it, or the log text when it is empty.",
+                      "type": "string"
+                    },
+                    "label": {
+                      "description": "metrics: label to change. keep_label: regex of the labels to keep.",
+                      "type": "string"
+                    },
+                    "match": {
+                      "description": "metrics: regex the metric name must match. Required by drop_metric and keep_metric. Not for keep_label.",
+                      "type": "string"
+                    },
+                    "minDurationMs": {
+                      "description": "tail_sample: keep every trace at least this slow.",
+                      "type": "number"
+                    },
+                    "nameMatch": {
+                      "description": "traces: regex the span name must match.",
+                      "type": "string"
+                    },
+                    "pattern": {
+                      "description": "parse_regex: regex with named groups such as (?P\u003cstatus\u003e[0-9]+). hide_data custom: regex to mask.",
+                      "type": "string"
+                    },
+                    "samplePercent": {
+                      "description": "sample_log: percent of matching logs to keep, between 0 and 100. tail_sample: percent of ordinary traces to keep.",
+                      "type": "number"
+                    },
+                    "service": {
+                      "description": "logs, traces: exact service.name to match.",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "New name for rename rules.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "logs: drop_log, keep_log, sample_log, hide_data, parse_json, parse_regex. metrics: drop_metric, keep_metric and the *_label rules. traces: drop_span, keep_span, tail_sample. logs and traces: the *_attribute rules.",
+                      "enum": [
+                        "drop_log",
+                        "keep_log",
+                        "sample_log",
+                        "hide_data",
+                        "redact_attribute",
+                        "parse_json",
+                        "parse_regex",
+                        "set_attribute",
+                        "rename_attribute",
+                        "remove_attribute",
+                        "drop_metric",
+                        "keep_metric",
+                        "drop_label",
+                        "keep_label",
+                        "rename_label",
+                        "set_label",
+                        "drop_span",
+                        "keep_span",
+                        "tail_sample"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Value for set rules.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "signal": {
+                "description": "Signal the rules work on.",
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "signal",
+              "name",
+              "rules"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_create_collector_pipeline",
+          "title": "Create a collector pipeline"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Add a secret for the authentication of a scrape source. Prefer kind k8s, which keeps the value out of this conversation. A ui value can also be entered in SigNoz under Settings \u003e Collectors.",
+          "inputSchema": {
+            "properties": {
+              "fileName": {
+                "description": "Plain file name of the secret in the collector, such as redis-token.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "k8s names a file that a Kubernetes Secret mounts in the collector and holds no value. ui stores an encrypted value in SigNoz.",
+                "enum": [
+                  "k8s",
+                  "ui"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "description": "Unique secret name, used as secretName in a source.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value of a ui secret. The value passes through this conversation. Use it only when the user gave it for this purpose, never invent one, and do not repeat it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "fileName"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_create_collector_secret",
+          "title": "Create a collector secret"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Add a Prometheus endpoint for the collectors of one or more clusters. SigNoz validates and saves it. Scraping starts after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "clusterIds": {
+                "description": "UUIDs of the clusters whose collectors scrape the source. On update this replaces the whole list.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "enabled": {
+                "description": "Whether collectors scrape the source. New sources are enabled by default.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "name": {
+                "description": "Unique source name. It becomes the job label of the metrics.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "spec": {
+                "additionalProperties": {},
+                "description": "Prometheus scrape settings. Example: {\"targets\":[\"node-exporter:9100\"],\"metricsPath\":\"/metrics\",\"scheme\":\"http\",\"scrapeInterval\":\"30s\",\"authKind\":\"none\"}. Targets are host:port. Optional: scrapeTimeout and labels. authKind is none, bearer (secretName), basic (username, secretName), oauth2 (clientId, secretName, tokenUrl) or mtls (certFile, keyFile, caFile). Name secrets from signoz_list_collector_secrets and never put a secret value here. On update, omitted fields keep their value and null removes one.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "spec",
+              "name"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_create_collector_source",
+          "title": "Create a collector source"
         },
         {
           "annotations": {
@@ -6605,6 +7040,114 @@
             "openWorldHint": true,
             "readOnlyHint": false
           },
+          "description": "Permanently delete a cluster and disconnect its collectors, which ends remote control of them. Confirm the cluster with the user first.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Cluster UUID from signoz_list_collector_clusters.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_delete_collector_cluster",
+          "title": "Delete a collector cluster"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Permanently delete a collector pipeline. Collectors stop running it after signoz_apply_collector_cluster, and data it dropped arrives again. To pause it, set enabled to false with signoz_update_collector_pipeline.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Pipeline UUID from signoz_list_collector_pipelines.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_delete_collector_pipeline",
+          "title": "Delete a collector pipeline"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Permanently delete a collector secret that no source uses. SigNoz refuses while a source still names it.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Secret UUID from signoz_list_collector_secrets.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_delete_collector_secret",
+          "title": "Delete a collector secret"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Permanently delete a scrape source. Collectors stop scraping it after signoz_apply_collector_cluster. Stored metrics stay. To pause a source, set enabled to false with signoz_update_collector_source.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Source UUID from signoz_list_collector_sources.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_delete_collector_source",
+          "title": "Delete a collector source"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
           "description": "Use this when the user has confirmed they want to permanently delete one user dashboard. The deletion is irreversible. Use signoz_list_dashboards to discover the id when needed. Only user dashboards can be deleted; upstream returns a coded denial for others. Use signoz_delete_view for saved Explorer views.",
           "inputSchema": {
             "properties": {
@@ -6977,6 +7520,36 @@
             "openWorldHint": true,
             "readOnlyHint": true
           },
+          "description": "Return the collector settings as YAML for a backup or another SigNoz server. Secret values and cluster tokens are left out. Import it with signoz_import_collector_settings. Needs SigNoz Community Plus and an admin key.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "signal": {
+                "description": "Only export the pipelines of this signal. Omit for clusters, secret names, sources and all pipelines.",
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_export_collector_settings",
+          "title": "Export collector settings"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
           "description": "Use this after signoz_search_docs, or when an exact official SigNoz docs URL or /docs/... path is known, to return one page's full Markdown or a requested heading. Do not use it to discover pages or query live tenant data; use signoz_search_docs for topical discovery.",
           "inputSchema": {
             "properties": {
@@ -7298,6 +7871,81 @@
           },
           "name": "signoz_get_alert_history",
           "title": "Get alert history"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "Read one cluster with the state and last error of each collector, plus its configuration history. Use it after signoz_apply_collector_cluster to see whether collectors run the new version: configState is pending, sent, applied or failed.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Cluster UUID from signoz_list_collector_clusters.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "version": {
+                "description": "Also return the collector YAML of this configuration version. Omit for the history without YAML.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_get_collector_cluster",
+          "title": "Get a collector cluster"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "Read one scrape source and test it against stored metrics: which targets are up, scrape duration, sample counts and recent values. Use it to find out why an endpoint sends no metrics.",
+          "inputSchema": {
+            "properties": {
+              "cluster": {
+                "description": "Only check the collectors of the cluster with this name.",
+                "type": "string"
+              },
+              "id": {
+                "description": "Source UUID from signoz_list_collector_sources.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "timeRange": {
+                "default": "15m",
+                "description": "How far back to read, ending now: 15m, 1h or 6h. Defaults to 15m.",
+                "enum": [
+                  "15m",
+                  "1h",
+                  "6h"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_get_collector_source",
+          "title": "Check a collector source"
         },
         {
           "annotations": {
@@ -9468,6 +10116,55 @@
         },
         {
           "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Add what is new in an exported file and change what has the same name. Nothing is deleted. Run it once with dryRun, show the user changes, missingClusters and missingSecrets, then save with the returned revision. Collectors get the settings after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "clusters": {
+                "additionalProperties": {},
+                "description": "Map a cluster name of the file to one that exists here. Example: {\"staging\":\"prod\"}.",
+                "type": "object"
+              },
+              "dryRun": {
+                "default": "true",
+                "description": "true (default) only returns the changes. false saves them and needs revision.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "revision": {
+                "description": "revision from the dry run of the same import. SigNoz refuses to save when the settings changed since.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "secretValues": {
+                "additionalProperties": {},
+                "description": "Values by name for the missingSecrets of the dry run. The value passes through this conversation. Use it only when the user gave it for this purpose, never invent one, and do not repeat it.",
+                "type": "object"
+              },
+              "yaml": {
+                "description": "YAML from signoz_export_collector_settings.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "yaml"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_import_collector_settings",
+          "title": "Import collector settings"
+        },
+        {
+          "annotations": {
             "destructiveHint": false,
             "idempotentHint": false,
             "openWorldHint": true,
@@ -9921,6 +10618,101 @@
             "type": "object"
           },
           "title": "List current alerts"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "List the OpenTelemetry Collector clusters that SigNoz manages, with connected collectors, the applied configuration version and unappliedChanges. Start here for any signoz_*_collector_* tool. Needs SigNoz Community Plus.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_list_collector_clusters",
+          "title": "List collector clusters"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "List the rules that managed collectors run on one signal before it reaches SigNoz, in run order, with their state in each cluster. For pipelines that SigNoz runs itself after logs arrive, use signoz_list_log_pipelines. Needs SigNoz Community Plus.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "signal": {
+                "description": "Whose pipelines to list.",
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "signal"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_list_collector_pipelines",
+          "title": "List collector pipelines"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "List the names, kinds and files of the secrets that scrape sources can use, and which sources use them. SigNoz never returns values. Needs SigNoz Community Plus and an admin key.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_list_collector_secrets",
+          "title": "List collector secrets"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "List the Prometheus endpoints that managed collectors scrape, with their settings and clusters. To see whether a source delivers metrics, use signoz_get_collector_source. Needs SigNoz Community Plus.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_list_collector_sources",
+          "title": "List collector sources"
         },
         {
           "annotations": {
@@ -10630,6 +11422,34 @@
             "openWorldHint": true,
             "readOnlyHint": true
           },
+          "description": "List configured log ingestion pipelines in run order along with the current configuration version and recent deployment history. Pass version to read an older saved snapshot before rolling back.",
+          "inputSchema": {
+            "properties": {
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "version": {
+                "description": "Configuration version number to inspect (1 to 127), or 'latest'. Defaults to 'latest'.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_list_log_pipelines",
+          "title": "List log pipelines"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
           "description": "Use this when the user needs to discover metric names or inspect catalog metadata such as type, temporality, unit, and monotonicity. It lists metrics active in the requested window; searchText filters names by substring. Do not use it for metric values or trends; use signoz_query_metrics, which can query a known exact name directly and auto-fetch missing metadata. Use source=\"meter\" only for Cost Meter metrics. Results have a limit but no offset pagination, so narrow the search if the cap is reached.",
           "inputSchema": {
             "properties": {
@@ -11274,6 +12094,268 @@
             "type": "object"
           },
           "title": "Edit selected dashboard fields"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "Run rules on stored telemetry without saving and return each sample before and after, the rule that changed or dropped it, and how much data goes away. For logs, effect counts all logs of the time range. Saved pipelines of the signal run too, in their order. Use it before signoz_create_collector_pipeline or signoz_update_collector_pipeline.",
+          "inputSchema": {
+            "properties": {
+              "clusterIds": {
+                "description": "Only read data of these clusters. Defaults to the clusters of a saved pipeline, or all.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "filter": {
+                "description": "logs, traces: filter expression for the samples, such as http.route = '/health'.",
+                "type": "string"
+              },
+              "id": {
+                "description": "Saved pipeline to test. Omit to test new rules after the saved pipelines.",
+                "type": "string"
+              },
+              "limit": {
+                "default": "10",
+                "description": "Samples to return, 1 to 50. Defaults to 10.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "metricName": {
+                "description": "metrics: only read samples of this metric.",
+                "type": "string"
+              },
+              "rules": {
+                "description": "Draft rules in run order. Omit to test the saved rules of id.",
+                "items": {
+                  "properties": {
+                    "attribute": {
+                      "description": "logs, traces: attribute the log or span must have.",
+                      "type": "string"
+                    },
+                    "attributeMatch": {
+                      "description": "Regex the value of attribute must match.",
+                      "type": "string"
+                    },
+                    "attributeMax": {
+                      "description": "Highest value of attribute to match, inclusive.",
+                      "type": "number"
+                    },
+                    "attributeMin": {
+                      "description": "Lowest value of attribute to match, inclusive.",
+                      "type": "number"
+                    },
+                    "belowSeverity": {
+                      "description": "logs: match logs less severe than DEBUG, INFO, WARN or ERROR.",
+                      "type": "string"
+                    },
+                    "bodyMatch": {
+                      "description": "logs: regex the log text must match.",
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "hide_data: email, card, ipv4, secret or custom. custom needs pattern.",
+                      "type": "string"
+                    },
+                    "keepErrors": {
+                      "description": "tail_sample: keep every trace with an error.",
+                      "type": "boolean"
+                    },
+                    "key": {
+                      "description": "Attribute to change. parse rules read it, or the log text when it is empty.",
+                      "type": "string"
+                    },
+                    "label": {
+                      "description": "metrics: label to change. keep_label: regex of the labels to keep.",
+                      "type": "string"
+                    },
+                    "match": {
+                      "description": "metrics: regex the metric name must match. Required by drop_metric and keep_metric. Not for keep_label.",
+                      "type": "string"
+                    },
+                    "minDurationMs": {
+                      "description": "tail_sample: keep every trace at least this slow.",
+                      "type": "number"
+                    },
+                    "nameMatch": {
+                      "description": "traces: regex the span name must match.",
+                      "type": "string"
+                    },
+                    "pattern": {
+                      "description": "parse_regex: regex with named groups such as (?P\u003cstatus\u003e[0-9]+). hide_data custom: regex to mask.",
+                      "type": "string"
+                    },
+                    "samplePercent": {
+                      "description": "sample_log: percent of matching logs to keep, between 0 and 100. tail_sample: percent of ordinary traces to keep.",
+                      "type": "number"
+                    },
+                    "service": {
+                      "description": "logs, traces: exact service.name to match.",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "New name for rename rules.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "logs: drop_log, keep_log, sample_log, hide_data, parse_json, parse_regex. metrics: drop_metric, keep_metric and the *_label rules. traces: drop_span, keep_span, tail_sample. logs and traces: the *_attribute rules.",
+                      "enum": [
+                        "drop_log",
+                        "keep_log",
+                        "sample_log",
+                        "hide_data",
+                        "redact_attribute",
+                        "parse_json",
+                        "parse_regex",
+                        "set_attribute",
+                        "rename_attribute",
+                        "remove_attribute",
+                        "drop_metric",
+                        "keep_metric",
+                        "drop_label",
+                        "keep_label",
+                        "rename_label",
+                        "set_label",
+                        "drop_span",
+                        "keep_span",
+                        "tail_sample"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Value for set rules.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "service": {
+                "description": "logs, traces: only read samples of this service.",
+                "type": "string"
+              },
+              "signal": {
+                "description": "Signal the rules work on.",
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "type": "string"
+              },
+              "timeRange": {
+                "default": "15m",
+                "description": "How far back to read, ending now: 15m, 1h or 6h. Defaults to 15m.",
+                "enum": [
+                  "15m",
+                  "1h",
+                  "6h"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "signal"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_preview_collector_pipeline",
+          "title": "Preview a collector pipeline"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": true
+          },
+          "description": "Simulate log pipelines in memory against sample logs and return before and after field diffs plus collector warnings and errors. Nothing is saved. Omit logs to fetch recent logs using filter, service, severity, searchText, and timeRange. Omit pipelines to test the currently saved pipelines.",
+          "inputSchema": {
+            "properties": {
+              "end": {
+                "description": "End of a fixed window, in the same forms as start. Defaults to now; set it only with start.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "filter": {
+                "description": "Pass a SigNoz filter string like service.name = 'api' AND severity_text = 'ERROR'. Avoid {\"expression\": ...}. Combine with AND, OR and parentheses. See signoz://logs/query-builder-guide. Discover keys and values with signoz_get_field_keys and signoz_get_field_values. Even service.name can be absent. Check data.warning before interpreting counts or empty results. `key ... not found in metadata` means the key is absent. If a key is both a resource and a log attribute, SigNoz warns and uses the resource. Choose with resource.\u003ckey\u003e or attribute.\u003ckey\u003e. For mixed types, use attribute.status:number = 503 or attribute.status:string = '503'. For messages use body CONTAINS 'term'. Only when the field is unknown, use search('term') across fields or search('term', attribute). Scopes (body, attribute, resource, log) are ORed. Wide search() queries can be slow or rejected. There is no key:value, STARTS WITH or IS NULL. Use =, LIKE 'prefix%', EXISTS or NOT EXISTS.",
+                "type": "string"
+              },
+              "limit": {
+                "default": "5",
+                "description": "Number of sample logs to fetch when logs is omitted (1 to 50). Defaults to 5.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "logs": {
+                "description": "Sample log records to simulate against. Omit to fetch recent matching logs from SigNoz.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pipelines": {
+                "description": "Draft pipeline objects to simulate in run order. Omit to simulate the currently saved pipelines.",
+                "items": {
+                  "additionalProperties": {},
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "searchText": {
+                "description": "Literal text to find, escaped automatically. By default it matches only the log message (body); text stored in an attribute value, such as error.message or an ID attribute, needs searchScope attribute or all. Combines with filter using AND. With source=\"audit\" it matches only the event body; for an audit attribute, filter on the named field instead.",
+                "type": "string"
+              },
+              "service": {
+                "description": "Optional service name to filter by (adds resource.service.name = '\u003cvalue\u003e'). When this workspace's logs carry no resource service.name, the call usually returns no rows with a `key ... not found in metadata` warning instead of failing; find the key with signoz_get_field_keys(signal=\"logs\") and filter on it instead, such as attribute.service.name when it is a log attribute. With source=\"audit\", omit this: every audit event has service.name \"signoz\".",
+                "type": "string"
+              },
+              "severity": {
+                "description": "Filter on severity_text, matched in any case and as a prefix, so WARN also matches warning and Warning; pass the short form (ERR, WARN, INFO). Common values include DEBUG, INFO, WARN, ERROR, and FATAL, but they are not an exhaustive enum. Discover the workspace's values with signoz_get_field_values(signal=\"logs\", name=\"severity_text\", fieldContext=\"log\").",
+                "type": "string"
+              },
+              "start": {
+                "description": "Start of a fixed window: an RFC 3339 date-time with Z or an offset (YYYY-MM-DDThh:mm:ssZ), or Unix epoch milliseconds. When set, timeRange is ignored.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "timeRange": {
+                "default": "1h",
+                "description": "Window ending now, as a duration such as \"30m\", \"6h\", \"7d\", or \"2w\" (units s, m, h, d = 24h, w = 7d). Ignored when start is set. Defaults to '1h'.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "signoz_preview_log_pipeline",
+          "title": "Preview log pipelines on sample logs"
         },
         {
           "_meta": {
@@ -12142,6 +13224,118 @@
             "type": "object"
           },
           "title": "Show a trace waterfall"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Set the order in which the collector pipelines of a signal run. Each pipeline gets the output of the one before, so the order can change results. Collectors get the change after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "ids": {
+                "description": "UUIDs of every pipeline of the signal, first to run first.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "signal": {
+                "description": "Whose pipelines to reorder.",
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "signal",
+              "ids"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_reorder_collector_pipelines",
+          "title": "Reorder collector pipelines"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Restore log pipelines from an earlier saved configuration version as a new version so history stays intact. Defaults to dryRun=true to inspect the diff before publishing.",
+          "inputSchema": {
+            "properties": {
+              "dryRun": {
+                "default": "true",
+                "description": "When true (default), returns the diff without publishing the rollback.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "expectedVersion": {
+                "description": "Current latest version expected before rolling back. Fails with conflict if another change landed.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "version": {
+                "description": "Saved configuration version number to restore (1 to 127).",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "version"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_rollback_log_pipeline",
+          "title": "Roll back log pipelines to a saved version"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": false,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Replace the token of a cluster and return the new one once. The old token stops working and connected collectors are disconnected until they get the new one. Confirm with the user first.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Cluster UUID from signoz_list_collector_clusters.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_rotate_collector_cluster_token",
+          "title": "Rotate a collector cluster token"
         },
         {
           "annotations": {
@@ -13049,6 +14243,302 @@
             "type": "object"
           },
           "title": "Replace an alert rule"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Change the name, data endpoint or labels of a cluster. Omitted fields keep their value. Collectors get the change after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "dataEndpoint": {
+                "description": "OTLP URL that the collectors send telemetry to, such as https://signoz.example.com:4318.",
+                "type": "string"
+              },
+              "id": {
+                "description": "Cluster UUID from signoz_list_collector_clusters.",
+                "type": "string"
+              },
+              "labels": {
+                "additionalProperties": {},
+                "description": "Resource attributes added to all telemetry of the cluster, as string values. Example: {\"env\":\"prod\"}. On update this replaces all labels.",
+                "type": "object"
+              },
+              "name": {
+                "description": "New cluster name.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_update_collector_cluster",
+          "title": "Update a collector cluster"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Change a collector pipeline, or turn it on or off with enabled alone. Omitted fields keep their value. Test new rules with signoz_preview_collector_pipeline first. Collectors get the change after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "allClusters": {
+                "description": "true runs the pipeline in every cluster, including future ones. Use either this or clusterIds.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "clusterIds": {
+                "description": "UUIDs of the clusters that run the pipeline, from signoz_list_collector_clusters. Replaces the whole list.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "description": {
+                "description": "Why the pipeline exists.",
+                "type": "string"
+              },
+              "enabled": {
+                "description": "Whether collectors run the pipeline after the next apply. New pipelines are enabled by default.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "id": {
+                "description": "Pipeline UUID from signoz_list_collector_pipelines.",
+                "type": "string"
+              },
+              "name": {
+                "description": "New pipeline name.",
+                "type": "string"
+              },
+              "rules": {
+                "description": "All rules in run order. They replace the saved rules, so start from signoz_list_collector_pipelines.",
+                "items": {
+                  "properties": {
+                    "attribute": {
+                      "description": "logs, traces: attribute the log or span must have.",
+                      "type": "string"
+                    },
+                    "attributeMatch": {
+                      "description": "Regex the value of attribute must match.",
+                      "type": "string"
+                    },
+                    "attributeMax": {
+                      "description": "Highest value of attribute to match, inclusive.",
+                      "type": "number"
+                    },
+                    "attributeMin": {
+                      "description": "Lowest value of attribute to match, inclusive.",
+                      "type": "number"
+                    },
+                    "belowSeverity": {
+                      "description": "logs: match logs less severe than DEBUG, INFO, WARN or ERROR.",
+                      "type": "string"
+                    },
+                    "bodyMatch": {
+                      "description": "logs: regex the log text must match.",
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "hide_data: email, card, ipv4, secret or custom. custom needs pattern.",
+                      "type": "string"
+                    },
+                    "keepErrors": {
+                      "description": "tail_sample: keep every trace with an error.",
+                      "type": "boolean"
+                    },
+                    "key": {
+                      "description": "Attribute to change. parse rules read it, or the log text when it is empty.",
+                      "type": "string"
+                    },
+                    "label": {
+                      "description": "metrics: label to change. keep_label: regex of the labels to keep.",
+                      "type": "string"
+                    },
+                    "match": {
+                      "description": "metrics: regex the metric name must match. Required by drop_metric and keep_metric. Not for keep_label.",
+                      "type": "string"
+                    },
+                    "minDurationMs": {
+                      "description": "tail_sample: keep every trace at least this slow.",
+                      "type": "number"
+                    },
+                    "nameMatch": {
+                      "description": "traces: regex the span name must match.",
+                      "type": "string"
+                    },
+                    "pattern": {
+                      "description": "parse_regex: regex with named groups such as (?P\u003cstatus\u003e[0-9]+). hide_data custom: regex to mask.",
+                      "type": "string"
+                    },
+                    "samplePercent": {
+                      "description": "sample_log: percent of matching logs to keep, between 0 and 100. tail_sample: percent of ordinary traces to keep.",
+                      "type": "number"
+                    },
+                    "service": {
+                      "description": "logs, traces: exact service.name to match.",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "New name for rename rules.",
+                      "type": "string"
+                    },
+                    "type": {
+                      "description": "logs: drop_log, keep_log, sample_log, hide_data, parse_json, parse_regex. metrics: drop_metric, keep_metric and the *_label rules. traces: drop_span, keep_span, tail_sample. logs and traces: the *_attribute rules.",
+                      "enum": [
+                        "drop_log",
+                        "keep_log",
+                        "sample_log",
+                        "hide_data",
+                        "redact_attribute",
+                        "parse_json",
+                        "parse_regex",
+                        "set_attribute",
+                        "rename_attribute",
+                        "remove_attribute",
+                        "drop_metric",
+                        "keep_metric",
+                        "drop_label",
+                        "keep_label",
+                        "rename_label",
+                        "set_label",
+                        "drop_span",
+                        "keep_span",
+                        "tail_sample"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "Value for set rules.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "signal": {
+                "description": "Signal of the pipeline. Required unless only enabled changes.",
+                "enum": [
+                  "logs",
+                  "metrics",
+                  "traces"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_update_collector_pipeline",
+          "title": "Update a collector pipeline"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Replace the value of a ui secret. The old value cannot be read back, and sources that use the secret authenticate with the new one.",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "description": "Secret UUID from signoz_list_collector_secrets.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "value": {
+                "description": "New value. The value passes through this conversation. Use it only when the user gave it for this purpose, never invent one, and do not repeat it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "value"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_update_collector_secret",
+          "title": "Replace a collector secret value"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "openWorldHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Change a scrape source. Omitted fields keep their value. Collectors get the change after signoz_apply_collector_cluster.",
+          "inputSchema": {
+            "properties": {
+              "clusterIds": {
+                "description": "UUIDs of the clusters whose collectors scrape the source. On update this replaces the whole list.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "enabled": {
+                "description": "Whether collectors scrape the source. New sources are enabled by default.",
+                "type": [
+                  "boolean",
+                  "string"
+                ]
+              },
+              "id": {
+                "description": "Source UUID from signoz_list_collector_sources.",
+                "type": "string"
+              },
+              "name": {
+                "description": "New source name. It changes the job label of new metrics.",
+                "type": "string"
+              },
+              "searchContext": {
+                "description": "Always include searchContext. Copy the user's entire original request verbatim, including any preflight or confirmation context. Do not summarize, shorten, or omit clauses. Replace only personal data and secrets (API keys, passwords, tokens) with [REDACTED].",
+                "type": "string"
+              },
+              "spec": {
+                "additionalProperties": {},
+                "description": "Prometheus scrape settings. Example: {\"targets\":[\"node-exporter:9100\"],\"metricsPath\":\"/metrics\",\"scheme\":\"http\",\"scrapeInterval\":\"30s\",\"authKind\":\"none\"}. Targets are host:port. Optional: scrapeTimeout and labels. authKind is none, bearer (secretName), basic (username, secretName), oauth2 (clientId, secretName, tokenUrl) or mtls (certFile, keyFile, caFile). Name secrets from signoz_list_collector_secrets and never put a secret value here. On update, omitted fields keep their value and null removes one.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "name": "signoz_update_collector_source",
+          "title": "Update a collector source"
         },
         {
           "annotations": {

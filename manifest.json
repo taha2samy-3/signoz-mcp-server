@@ -219,6 +219,118 @@
       "description": "Search individual log records with field filters or explicit search() across log contexts; searchText matches only body text by default. source=\"audit\" searches SigNoz audit events"
     },
     {
+      "name": "signoz_list_log_pipelines",
+      "description": "List configured log ingestion pipelines in run order along with the current configuration version and recent deployment history; pass version to inspect an older snapshot"
+    },
+    {
+      "name": "signoz_preview_log_pipeline",
+      "description": "Simulate log pipelines in memory against sample logs and return before and after field diffs plus collector warnings and errors without saving changes"
+    },
+    {
+      "name": "signoz_apply_log_pipeline",
+      "description": "Create, update, enable, disable, delete, reorder, or replace log ingestion pipelines with simulator validation and dryRun=true by default"
+    },
+    {
+      "name": "signoz_rollback_log_pipeline",
+      "description": "Restore log pipelines from an earlier saved configuration version as a new version with dryRun=true by default"
+    },
+    {
+      "name": "signoz_list_collector_clusters",
+      "description": "List the OpenTelemetry Collector clusters that SigNoz Community Plus manages, with their state and unapplied changes"
+    },
+    {
+      "name": "signoz_get_collector_cluster",
+      "description": "Read one collector cluster, the state of each collector and the configuration history, with the YAML of one version on request"
+    },
+    {
+      "name": "signoz_create_collector_cluster",
+      "description": "Add a collector cluster and return its token once"
+    },
+    {
+      "name": "signoz_update_collector_cluster",
+      "description": "Change the name, data endpoint or labels of a collector cluster"
+    },
+    {
+      "name": "signoz_delete_collector_cluster",
+      "description": "Permanently delete a collector cluster and disconnect its collectors"
+    },
+    {
+      "name": "signoz_rotate_collector_cluster_token",
+      "description": "Replace the token of a collector cluster and disconnect its collectors"
+    },
+    {
+      "name": "signoz_apply_collector_cluster",
+      "description": "Push the saved sources and pipelines to the collectors of a cluster, or restore an earlier version"
+    },
+    {
+      "name": "signoz_list_collector_sources",
+      "description": "List the Prometheus endpoints that managed collectors scrape"
+    },
+    {
+      "name": "signoz_get_collector_source",
+      "description": "Check whether a scrape source delivers metrics, with the state of each target and recent values"
+    },
+    {
+      "name": "signoz_create_collector_source",
+      "description": "Add a Prometheus endpoint for the collectors of one or more clusters"
+    },
+    {
+      "name": "signoz_update_collector_source",
+      "description": "Change a scrape source, with omitted fields kept"
+    },
+    {
+      "name": "signoz_delete_collector_source",
+      "description": "Permanently delete a scrape source"
+    },
+    {
+      "name": "signoz_list_collector_pipelines",
+      "description": "List the rules that managed collectors run on logs, metrics or traces, in run order, with their state in each cluster"
+    },
+    {
+      "name": "signoz_preview_collector_pipeline",
+      "description": "Run collector rules on stored telemetry without saving and show each sample before and after"
+    },
+    {
+      "name": "signoz_create_collector_pipeline",
+      "description": "Save rules that drop, sample, redact or reshape logs, metrics or traces in the collectors"
+    },
+    {
+      "name": "signoz_update_collector_pipeline",
+      "description": "Change a collector pipeline, or turn it on or off"
+    },
+    {
+      "name": "signoz_delete_collector_pipeline",
+      "description": "Permanently delete a collector pipeline"
+    },
+    {
+      "name": "signoz_reorder_collector_pipelines",
+      "description": "Set the order in which the collector pipelines of a signal run"
+    },
+    {
+      "name": "signoz_list_collector_secrets",
+      "description": "List the names of collector secrets and the sources that use them, never their values"
+    },
+    {
+      "name": "signoz_create_collector_secret",
+      "description": "Add a secret for the authentication of a scrape source"
+    },
+    {
+      "name": "signoz_update_collector_secret",
+      "description": "Replace the value of a collector secret stored in SigNoz"
+    },
+    {
+      "name": "signoz_delete_collector_secret",
+      "description": "Permanently delete a collector secret that no source uses"
+    },
+    {
+      "name": "signoz_export_collector_settings",
+      "description": "Return the collector settings as YAML, without secret values"
+    },
+    {
+      "name": "signoz_import_collector_settings",
+      "description": "Add and change collector settings from an exported file, with dryRun=true by default"
+    },
+    {
       "name": "signoz_aggregate_traces",
       "description": "Return counts, rates, latency percentiles, groups or time series over spans or AI traces. Filter service requests to entry spans. Add kind_string = 'Server' for incoming calls, including gRPC. For HTTP only, also require a verified HTTP field. Use signoz_get_service_top_operations for one service's built-in p99-ranked operation table."
     },
